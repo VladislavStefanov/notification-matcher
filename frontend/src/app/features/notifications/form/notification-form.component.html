@@ -1,0 +1,154 @@
+<div class="form-page">
+  <div class="form-header">
+    <button mat-icon-button (click)="cancel()" matTooltip="Back">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1>{{ isEdit ? 'Edit Notification' : 'New Notification' }}</h1>
+  </div>
+
+  <div *ngIf="loading" class="spinner-wrapper">
+    <mat-spinner diameter="40"></mat-spinner>
+  </div>
+
+  <form *ngIf="!loading" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+
+    <!-- Basic fields -->
+    <mat-card class="form-section">
+      <mat-card-header><mat-card-title>Details</mat-card-title></mat-card-header>
+      <mat-card-content>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Title</mat-label>
+          <input matInput formControlName="title" placeholder="Notification title" />
+          <mat-error *ngIf="form.get('title')?.hasError('required')">Title is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Body</mat-label>
+          <textarea matInput formControlName="body" rows="4" placeholder="Notification body text"></textarea>
+          <mat-error *ngIf="form.get('body')?.hasError('required')">Body is required</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Status</mat-label>
+          <mat-select formControlName="status">
+            <mat-option *ngFor="let s of statuses" [value]="s">{{ s }}</mat-option>
+          </mat-select>
+          <mat-error *ngIf="form.get('status')?.hasError('required')">Status is required</mat-error>
+        </mat-form-field>
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Time window -->
+    <mat-card class="form-section">
+      <mat-card-header><mat-card-title>Time Window <span class="optional">(optional)</span></mat-card-title></mat-card-header>
+      <mat-card-content class="row-fields">
+
+        <mat-form-field appearance="outline">
+          <mat-label>Start Time</mat-label>
+          <input matInput type="datetime-local" formControlName="startTime" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>End Time</mat-label>
+          <input matInput type="datetime-local" formControlName="endTime" />
+        </mat-form-field>
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Image -->
+    <mat-card class="form-section">
+      <mat-card-header><mat-card-title>Image <span class="optional">(optional)</span></mat-card-title></mat-card-header>
+      <mat-card-content>
+
+        <div *ngIf="existingImageUrl && !imagePreviewUrl" class="image-preview-wrapper">
+          <img [src]="existingImageUrl" alt="Current image" class="image-preview" />
+          <p class="image-hint">Current image</p>
+          <mat-checkbox formControlName="removeImage" (change)="onRemoveImageChange($event.checked)" color="warn">
+            Remove image
+          </mat-checkbox>
+        </div>
+
+        <div *ngIf="imagePreviewUrl" class="image-preview-wrapper">
+          <img [src]="imagePreviewUrl" alt="Selected image" class="image-preview" />
+          <button mat-stroked-button type="button" (click)="clearSelectedFile()">Clear selection</button>
+        </div>
+
+        <div *ngIf="!form.get('removeImage')!.value" class="upload-row">
+          <label class="upload-label">
+            <button mat-stroked-button type="button" onclick="this.parentElement.querySelector('input').click()">
+              <mat-icon>upload</mat-icon>
+              {{ selectedFile ? 'Change Image' : (existingImageUrl ? 'Replace Image' : 'Upload Image') }}
+            </button>
+            <input type="file" accept="image/*" (change)="onFileSelected($event)" hidden />
+          </label>
+          <span *ngIf="selectedFile" class="file-name">{{ selectedFile.name }}</span>
+        </div>
+
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Links -->
+    <mat-card class="form-section">
+      <mat-card-header>
+        <mat-card-title>Links <span class="optional">(optional)</span></mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div formArrayName="links">
+          <div *ngFor="let link of links.controls; let i = index" [formGroupName]="i" class="link-row">
+
+            <mat-form-field appearance="outline" class="link-label-field">
+              <mat-label>Label</mat-label>
+              <input matInput formControlName="label" placeholder="e.g. Learn More" />
+              <mat-error *ngIf="link.get('label')?.hasError('required')">Label is required</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline" class="link-url-field">
+              <mat-label>URL</mat-label>
+              <input matInput formControlName="url" placeholder="https://..." />
+              <mat-error *ngIf="link.get('url')?.hasError('required')">URL is required</mat-error>
+              <mat-error *ngIf="link.get('url')?.hasError('maxlength')">URL is too long</mat-error>
+            </mat-form-field>
+
+            <button mat-icon-button color="warn" type="button" (click)="removeLink(i)" matTooltip="Remove link">
+              <mat-icon>remove_circle_outline</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <button mat-stroked-button type="button" (click)="addLink()">
+          <mat-icon>add</mat-icon> Add Link
+        </button>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Targeting rules -->
+    <mat-card class="form-section">
+      <mat-card-header><mat-card-title>Targeting Rules <span class="optional">(optional)</span></mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p class="hint">
+          Leave blank to target all customers. Use a filter expression to restrict which customers receive this notification.
+          Supported operators: <code>=</code>, <code>!=</code>, <code>&gt;</code>, <code>&gt;=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>contains</code>, <code>in (...)</code>.
+          Combine conditions with <code>AND</code> / <code>OR</code> and group with parentheses.<br />
+          Example: <code>country = 'US' AND (age &gt;= 18 OR tier in ('gold', 'platinum'))</code>
+        </p>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Targeting Rules</mat-label>
+          <textarea matInput formControlName="targetingRules" rows="3" placeholder="country = 'US' AND age >= 18"></textarea>
+        </mat-form-field>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Actions -->
+    <div class="form-actions">
+      <button mat-button type="button" (click)="cancel()">Cancel</button>
+      <button mat-raised-button color="primary" type="submit" [disabled]="saving">
+        <mat-spinner *ngIf="saving" diameter="18" class="inline-spinner"></mat-spinner>
+        {{ isEdit ? 'Save Changes' : 'Create Notification' }}
+      </button>
+    </div>
+
+  </form>
+</div>

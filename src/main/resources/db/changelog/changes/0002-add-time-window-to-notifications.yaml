@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0002-add-time-window-to-notifications
+      author: notification-matcher
+      changes:
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: start_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true
+              - column:
+                  name: end_time
+                  type: TIMESTAMP
+                  constraints:
+                    nullable: true

@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0005-create-customer-notification-statuses-table
+      author: notification-matcher
+      changes:
+        - createTable:
+            tableName: customer_notification_statuses
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: customer_id
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_customer_notification_statuses_notification
+                    references: notifications(id)
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+        - addUniqueConstraint:
+            tableName: customer_notification_statuses
+            columnNames: customer_id, notification_id
+            constraintName: uq_customer_notification_statuses_customer_notification

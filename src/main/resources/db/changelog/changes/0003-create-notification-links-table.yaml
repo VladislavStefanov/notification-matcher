@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0003-create-notification-links-table
+      author: notification-matcher
+      changes:
+        - createTable:
+            tableName: notification_links
+            columns:
+              - column:
+                  name: id
+                  type: UUID
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: notification_id
+                  type: UUID
+                  constraints:
+                    nullable: false
+                    foreignKeyName: fk_notification_links_notification
+                    references: notifications(id)
+              - column:
+                  name: label
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: url
+                  type: VARCHAR(2048)
+                  constraints:
+                    nullable: false

@@ -1,0 +1,18 @@
+databaseChangeLog:
+  - changeSet:
+      id: 0004-add-image-to-notifications
+      author: notification-matcher
+      changes:
+        - addColumn:
+            tableName: notifications
+            columns:
+              - column:
+                  name: image_filename
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true
+              - column:
+                  name: image_original_name
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: true

@@ -1,0 +1,131 @@
+.form-page {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.form-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    font-size: 24px;
+    font-weight: 500;
+  }
+}
+
+.spinner-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 48px 0;
+}
+
+.form-section {
+  margin-bottom: 24px;
+
+  mat-card-header {
+    margin-bottom: 16px;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+.row-fields {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+
+  mat-form-field {
+    flex: 1;
+    min-width: 200px;
+  }
+}
+
+.optional {
+  font-size: 13px;
+  font-weight: 400;
+  color: rgba(0, 0, 0, 0.54);
+  margin-left: 4px;
+}
+
+.hint {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.54);
+  margin-bottom: 12px;
+
+  code {
+    background: #f5f5f5;
+    padding: 2px 4px;
+    border-radius: 3px;
+    font-size: 12px;
+    word-break: break-all;
+  }
+}
+
+.link-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin-bottom: 8px;
+
+  button[mat-icon-button] {
+    margin-top: 12px;
+  }
+}
+
+.link-label-field {
+  width: 200px;
+  flex-shrink: 0;
+}
+
+.link-url-field {
+  flex: 1;
+}
+
+.image-preview-wrapper {
+  margin-bottom: 16px;
+
+  .image-preview {
+    display: block;
+    max-width: 100%;
+    max-height: 240px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.12);
+    object-fit: contain;
+    margin-bottom: 8px;
+  }
+
+  .image-hint {
+    font-size: 13px;
+    color: rgba(0, 0, 0, 0.54);
+    margin: 0 0 8px;
+  }
+}
+
+.upload-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.file-name {
+  font-size: 13px;
+  color: rgba(0, 0, 0, 0.7);
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-bottom: 32px;
+}
+
+.inline-spinner {
+  display: inline-block;
+  margin-right: 8px;
+  vertical-align: middle;
+}
